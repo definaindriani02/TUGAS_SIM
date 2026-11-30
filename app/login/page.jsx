@@ -53,31 +53,37 @@ export default function LoginPage() {
 
       if (error || !data?.user) {
         setErrorMsg("Email atau kata sandi salah.");
-        setLoading(false);
         return;
       }
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("id, role, full_name")
+        .select("id, role")
         .eq("id", data.user.id)
-        .eq("role", "admin")
         .maybeSingle();
 
-      if (profileError || !profile) {
+      if (profileError) {
+        await supabase.auth.signOut();
+        setErrorMsg(
+          "Gagal memverifikasi profil Admin. Periksa kebijakan akses tabel profiles."
+        );
+        return;
+      }
+
+      if (!profile || profile.role !== "admin") {
         await supabase.auth.signOut();
         setErrorMsg(
           "Akun ini belum terdaftar sebagai Admin pada tabel profiles."
         );
-        setLoading(false);
         return;
       }
 
-      showToast(`Selamat datang, ${profile.full_name}!`, "success");
-      router.push("/dashboard");
+      showToast("Selamat datang, Admin!", "success");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setErrorMsg("Terjadi gangguan saat mencoba masuk. Silakan coba lagi.");
+    } finally {
       setLoading(false);
     }
   }
