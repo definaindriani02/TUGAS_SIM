@@ -27,7 +27,7 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
       <div
-        className="no-print fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        className="no-print pointer-events-none fixed bottom-20 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:right-6 sm:px-0"
         aria-live="polite"
       >
         {toasts.map((toast) => {
@@ -47,7 +47,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={toast.id}
-              className={`flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-xl transition-all ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border px-4 py-3 shadow-xl transition-all ${styles}`}
               role="status"
             >
               <Icon className="mt-0.5 h-5 w-5 shrink-0" />

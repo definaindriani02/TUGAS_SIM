@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Database,
@@ -18,6 +18,7 @@ import { formatRupiah } from "@/lib/format";
 import ConfirmModal from "./ConfirmModal";
 import MenuIllustration from "./MenuIllustration";
 import { useToast } from "./ToastProvider";
+import WarungMascot from "./WarungMascot";
 
 const EMPTY_FORM = {
   id: null,
@@ -29,7 +30,14 @@ const EMPTY_FORM = {
 
 function MenuGridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="space-y-4">
+      <div className="card-surface flex items-center gap-3 px-5 py-3.5">
+        <WarungMascot mood="thinking" size="xs" />
+        <p className="text-xs font-semibold text-[#173D32]/75">
+          Menyiapkan katalog menu Warung Uleg...
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="card-surface animate-pulse overflow-hidden">
           <div className="h-28 bg-[#E6E1D6]" />
@@ -44,6 +52,7 @@ function MenuGridSkeleton() {
           </div>
         </div>
       ))}
+    </div>
     </div>
   );
 }
@@ -67,6 +76,27 @@ export default function MenuClient() {
   const [togglingId, setTogglingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [mascotFeedback, setMascotFeedback] = useState(null);
+  const mascotTimerRef = useRef(null);
+
+  const triggerMascotFeedback = useCallback((mood, speech) => {
+    if (mascotTimerRef.current) {
+      clearTimeout(mascotTimerRef.current);
+    }
+    setMascotFeedback({ mood, speech });
+    mascotTimerRef.current = setTimeout(() => {
+      setMascotFeedback(null);
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (mascotTimerRef.current) {
+        clearTimeout(mascotTimerRef.current);
+      }
+    };
+  }, []);
 
   const fetchMenusData = useCallback(async () => {
     try {
@@ -223,6 +253,10 @@ export default function MenuClient() {
           (isEdit ? "Menu berhasil diperbarui." : "Menu berhasil ditambahkan."),
         "success"
       );
+      triggerMascotFeedback(
+        "happy",
+        isEdit ? "Menu diperbarui!" : "Menu baru siap!"
+      );
       setModalOpen(false);
       await loadMenus();
     } catch (err) {
@@ -246,6 +280,10 @@ export default function MenuClient() {
         throw new Error(data.error || "Gagal mengubah status menu.");
       }
       setMenus((prev) => prev.map((m) => (m.id === menu.id ? data.menu : m)));
+      triggerMascotFeedback(
+        data.menu.is_available ? "happy" : "warning",
+        data.menu.is_available ? "Menu tersedia lagi!" : "Ditandai tidak tersedia"
+      );
       showToast(
         `Status "${menu.name}" diubah menjadi ${
           data.menu.is_available ? "Tersedia" : "Tidak Tersedia"
@@ -283,26 +321,38 @@ export default function MenuClient() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 rounded-3xl border border-[#E6E1D6] bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4EE] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#287A46]">
-            <UtensilsCrossed className="h-3.5 w-3.5" />
-            Katalog Menu Warung
-          </span>
-          <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#173D32] sm:text-2xl">
-            Manajemen Data Menu &amp; Harga
-          </h2>
-          <p className="mt-1 text-xs text-[#26352D]/70 sm:text-sm">
-            Kelola daftar paket, menu ulegan, lauk, minuman, harga, serta status
-            ketersediaan stok harian.
-          </p>
+      <div className="flex flex-col gap-4 rounded-3xl border border-[#E6E1D6] bg-gradient-to-br from-white via-white to-[#F7F5EF] p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="hidden shrink-0 sm:block">
+            <WarungMascot
+              mood={
+                mascotFeedback?.mood ||
+                (loading || togglingId ? "thinking" : "idle")
+              }
+              size="sm"
+              speech={mascotFeedback?.speech || ""}
+            />
+          </div>
+          <div>
+            <span className="sticker-badge inline-flex items-center gap-1.5 rounded-full bg-[#EAF4EE] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#287A46]">
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+              Katalog Menu Warung
+            </span>
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#173D32] sm:text-2xl">
+              Manajemen Data Menu &amp; Harga
+            </h2>
+            <p className="mt-1 text-xs text-[#26352D]/70 sm:text-sm">
+              Kelola daftar paket, menu ulegan, lauk, minuman, harga, serta status
+              ketersediaan stok harian.
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
           disabled={categories.length === 0}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#287A46] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1f6137] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#287A46] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1f6137] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           <span>Tambah Menu</span>
@@ -376,10 +426,10 @@ export default function MenuClient() {
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
               selectedCategory === "ALL"
-                ? "bg-[#173D32] text-white shadow-xs"
-                : "bg-[#F7F5EF] text-[#26352D] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                : "bg-[#F7F5EF] text-[#26352D] hover:-translate-y-0.5 hover:bg-[#EAF4EE] hover:text-[#173D32]"
             }`}
           >
             Semua ({menus.length})
@@ -392,10 +442,10 @@ export default function MenuClient() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                   active
-                    ? "bg-[#173D32] text-white shadow-xs"
-                    : "bg-[#F7F5EF] text-[#26352D] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                    ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                    : "bg-[#F7F5EF] text-[#26352D] hover:-translate-y-0.5 hover:bg-[#EAF4EE] hover:text-[#173D32]"
                 }`}
               >
                 {cat.name} ({count})
@@ -422,12 +472,13 @@ export default function MenuClient() {
         </div>
       ) : categories.length === 0 ? (
         <div className="card-surface flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDF1E8] text-[#D88955]">
-            <Database className="h-7 w-7" />
+          <WarungMascot mood="idle" size="md" speech="Kategori masih kosong" />
+          <div className="flex items-center gap-2 text-[#D88955]">
+            <Database className="h-4 w-4" />
+            <h3 className="text-base font-bold text-[#173D32]">
+              Kategori &amp; Menu Awal Belum Diisi di Supabase
+            </h3>
           </div>
-          <h3 className="text-base font-bold text-[#173D32]">
-            Kategori &amp; Menu Awal Belum Diisi di Supabase
-          </h3>
           <p className="max-w-lg text-xs leading-relaxed text-[#26352D]/75 sm:text-sm">
             Tabel database sudah terhubung, tetapi belum ada data kategori atau
             menu. Jalankan isi file <code>supabase/seed.sql</code> melalui{" "}
@@ -445,9 +496,7 @@ export default function MenuClient() {
         </div>
       ) : filteredMenus.length === 0 ? (
         <div className="card-surface flex flex-col items-center justify-center gap-2.5 py-16 text-center">
-          <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#EAF4EE] text-[#287A46]">
-            <UtensilsCrossed className="h-6 w-6" />
-          </div>
+          <WarungMascot mood="thinking" size="md" speech="Belum ketemu nih" />
           <p className="text-sm font-bold text-[#173D32]">
             {menus.length === 0
               ? "Belum ada menu pada database"
@@ -464,7 +513,7 @@ export default function MenuClient() {
           {filteredMenus.map((menu) => (
             <div
               key={menu.id}
-              className={`card-surface card-surface-hover flex flex-col justify-between overflow-hidden ${
+              className={`card-surface card-surface-hover group flex flex-col justify-between overflow-hidden ${
                 !menu.is_available ? "opacity-80" : ""
               }`}
             >
@@ -475,7 +524,7 @@ export default function MenuClient() {
                     categoryName={menu.categories?.name}
                   />
                   <span
-                    className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
+                    className={`sticker-badge absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
                       menu.is_available
                         ? "bg-[#173D32] text-white"
                         : "bg-slate-700 text-white"

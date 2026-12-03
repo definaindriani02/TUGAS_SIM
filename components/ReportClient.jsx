@@ -25,6 +25,7 @@ import {
 import { formatDateTime, formatRupiah, getJakartaDateKey } from "@/lib/format";
 import { escapeCsvCell } from "@/lib/validators";
 import { useToast } from "./ToastProvider";
+import WarungMascot from "./WarungMascot";
 
 const REPORT_FILTERS = [
   { id: "today", label: "Hari Ini" },
@@ -50,6 +51,12 @@ function RupiahTooltip({ active, payload, label }) {
 function ReportSkeleton() {
   return (
     <div className="space-y-6">
+      <div className="card-surface flex items-center gap-3 px-5 py-3.5">
+        <WarungMascot mood="thinking" size="xs" />
+        <p className="text-xs font-semibold text-[#173D32]/75">
+          Menghitung rekap laporan penjualan...
+        </p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="card-surface h-24 animate-pulse p-4" />
@@ -72,7 +79,7 @@ export default function ReportClient() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const mounted = useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => true,
     () => false
   );
@@ -205,9 +212,8 @@ export default function ReportClient() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `laporan-warung-uleg-${
-      report.range?.startDate || todayKey
-    }.csv`;
+    link.download = `laporan-warung-uleg-${report.range?.startDate || todayKey
+      }.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -283,10 +289,10 @@ export default function ReportClient() {
                 key={opt.id}
                 type="button"
                 onClick={() => setPeriod(opt.id)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
                   period === opt.id
-                    ? "bg-[#173D32] text-white shadow-xs"
-                    : "bg-[#F7F5EF] text-[#26352D] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                    ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                    : "bg-[#F7F5EF] text-[#26352D] hover:-translate-y-0.5 hover:bg-[#EAF4EE] hover:text-[#173D32]"
                 }`}
               >
                 {opt.label}
@@ -630,7 +636,7 @@ export default function ReportClient() {
                         <td className="px-5 py-3 font-semibold text-[#173D32]">
                           {item.name}
                           {idx === 0 && (
-                            <span className="ml-2 inline-flex rounded-full bg-[#FDF1E8] px-2.5 py-0.5 text-[10px] font-bold text-[#B85D2B]">
+                            <span className="sticker-badge ml-2 inline-flex rounded-full border border-[#F0CBB0] bg-[#FDF1E8] px-2.5 py-0.5 text-[10px] font-bold text-[#B85D2B]">
                               Terlaris
                             </span>
                           )}

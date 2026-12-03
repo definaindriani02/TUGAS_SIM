@@ -24,10 +24,18 @@ import {
 } from "@/lib/format";
 import MenuIllustration from "./MenuIllustration";
 import { useToast } from "./ToastProvider";
+import WarungMascot from "./WarungMascot";
 
 function PosMenuSkeleton() {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-3">
+      <div className="card-surface flex items-center gap-3 px-4 py-3">
+        <WarungMascot mood="thinking" size="xs" />
+        <p className="text-xs font-semibold text-[#173D32]/75">
+          Memuat daftar menu untuk kasir...
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="card-surface flex animate-pulse items-center gap-3 p-4">
           <div className="h-11 w-11 rounded-xl bg-[#E6E1D6]" />
@@ -38,6 +46,7 @@ function PosMenuSkeleton() {
           </div>
         </div>
       ))}
+    </div>
     </div>
   );
 }
@@ -256,9 +265,9 @@ export default function PosTransactionClient() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className={`space-y-5 ${cart.length > 0 ? "pb-24 lg:pb-0" : ""}`}>
       {/* Page Header */}
-      <div className="flex flex-col gap-3 rounded-3xl border border-[#E6E1D6] bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-3xl border border-[#E6E1D6] bg-gradient-to-br from-white via-white to-[#F7F5EF] p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-extrabold tracking-tight text-[#173D32] sm:text-xl">
             Kasir &amp; Pencatatan Transaksi
@@ -271,7 +280,7 @@ export default function PosTransactionClient() {
 
         <Link
           href="/riwayat"
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#E6E1D6] bg-[#F7F5EF] px-4 py-2 text-xs font-bold text-[#173D32] transition hover:bg-[#ebe6da] sm:text-sm"
+          className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#E6E1D6] bg-[#F7F5EF] px-4 py-2 text-xs font-bold text-[#173D32] transition hover:-translate-y-0.5 hover:bg-[#ebe6da] sm:text-sm"
         >
           <ClipboardList className="h-4 w-4 text-[#287A46]" />
           <span>Riwayat Transaksi</span>
@@ -279,20 +288,23 @@ export default function PosTransactionClient() {
       </div>
 
       {lastSavedTx && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-[#CBE3D4] bg-[#EAF4EE] px-4 py-3 text-sm text-[#173D32] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#287A46]" />
-            <span>
-              Transaksi <strong>{lastSavedTx.transaction_code}</strong> senilai{" "}
-              <strong>{formatRupiah(lastSavedTx.total_amount)}</strong> (
-              {lastSavedTx.order_channel} • {lastSavedTx.payment_method})
-              berhasil dicatat.
-            </span>
+        <div className="animate-bar-up flex flex-col gap-3 rounded-2xl border border-[#CBE3D4] bg-gradient-to-r from-[#EAF4EE] to-[#F4FAF6] px-4 py-3 text-sm text-[#173D32] shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <WarungMascot mood="happy" size="xs" className="shrink-0" />
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#287A46]" />
+              <span>
+                Transaksi <strong>{lastSavedTx.transaction_code}</strong> senilai{" "}
+                <strong>{formatRupiah(lastSavedTx.total_amount)}</strong> (
+                {lastSavedTx.order_channel} • {lastSavedTx.payment_method})
+                berhasil dicatat.
+              </span>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => setLastSavedTx(null)}
-            className="w-fit text-xs font-bold underline"
+            className="w-fit rounded-lg px-2.5 py-1 text-xs font-bold underline hover:bg-white/60"
           >
             Tutup
           </button>
@@ -318,10 +330,10 @@ export default function PosTransactionClient() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory("ALL")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                   selectedCategory === "ALL"
-                    ? "bg-[#173D32] text-white shadow-xs"
-                    : "bg-[#F7F5EF] text-[#26352D] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                    ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                    : "bg-[#F7F5EF] text-[#26352D] hover:-translate-y-0.5 hover:bg-[#EAF4EE] hover:text-[#173D32]"
                 }`}
               >
                 Semua Menu ({menus.length})
@@ -331,10 +343,10 @@ export default function PosTransactionClient() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                     selectedCategory === cat.id
-                      ? "bg-[#173D32] text-white shadow-xs"
-                      : "bg-[#F7F5EF] text-[#26352D] hover:bg-[#EAF4EE] hover:text-[#173D32]"
+                      ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                      : "bg-[#F7F5EF] text-[#26352D] hover:-translate-y-0.5 hover:bg-[#EAF4EE] hover:text-[#173D32]"
                   }`}
                 >
                   {cat.name}
@@ -359,12 +371,13 @@ export default function PosTransactionClient() {
             </div>
           ) : menus.length === 0 ? (
             <div className="card-surface flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#FDF1E8] text-[#D88955]">
-                <Database className="h-6 w-6" />
+              <WarungMascot mood="idle" size="md" speech="Belum ada menu" />
+              <div className="flex items-center gap-2 text-[#D88955]">
+                <Database className="h-4 w-4" />
+                <p className="text-sm font-bold text-[#173D32]">
+                  Menu Belum Tersedia
+                </p>
               </div>
-              <p className="text-sm font-bold text-[#173D32]">
-                Menu Belum Tersedia
-              </p>
               <p className="max-w-md text-xs leading-relaxed text-[#26352D]/70">
                 Jalankan <code>supabase/seed.sql</code> di Supabase SQL Editor
                 atau tambahkan menu terlebih dahulu pada halaman Data Menu.
@@ -390,13 +403,13 @@ export default function PosTransactionClient() {
                     type="button"
                     disabled={!menu.is_available}
                     onClick={() => addToCart(menu)}
-                    className={`card-surface group relative flex flex-col justify-between p-4 text-left transition ${
+                    className={`card-surface group relative flex flex-col justify-between p-4 text-left transition-all duration-200 ${
                       menu.is_available
-                        ? "hover:-translate-y-0.5 hover:border-[#287A46] hover:shadow-md active:scale-[0.99]"
+                        ? "hover:-translate-y-1 hover:border-[#287A46] hover:shadow-lg active:scale-[0.98]"
                         : "cursor-not-allowed opacity-55"
                     } ${
                       qtyInCart > 0
-                        ? "border-[#287A46] bg-[#EAF4EE]/35 ring-2 ring-[#287A46]/20"
+                        ? "border-[#287A46] bg-gradient-to-br from-[#EAF4EE]/55 to-white ring-2 ring-[#287A46]/25"
                         : ""
                     }`}
                   >
@@ -408,11 +421,11 @@ export default function PosTransactionClient() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="inline-flex rounded-full bg-[#EAF4EE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#287A46]">
+                          <span className="sticker-badge inline-flex rounded-full bg-[#EAF4EE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#287A46]">
                             {menu.categories?.name || "-"}
                           </span>
                           {qtyInCart > 0 && (
-                            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D88955] px-1.5 text-[11px] font-bold text-white">
+                            <span className="sticker-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D88955] px-1.5 text-[11px] font-bold text-white shadow-xs">
                               {qtyInCart}x
                             </span>
                           )}
@@ -428,12 +441,12 @@ export default function PosTransactionClient() {
                         {formatRupiah(menu.price)}
                       </span>
                       {menu.is_available ? (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#EAF4EE] px-2.5 py-1 text-[11px] font-bold text-[#173D32] transition group-hover:bg-[#287A46] group-hover:text-white">
-                          <Plus className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#EAF4EE] px-2.5 py-1 text-[11px] font-bold text-[#173D32] transition-all duration-200 group-hover:scale-105 group-hover:bg-[#287A46] group-hover:text-white group-hover:shadow-xs">
+                          <Plus className="h-3 w-3 transition-transform duration-200 group-hover:rotate-90" />
                           Tambah
                         </span>
                       ) : (
-                        <span className="text-[11px] font-bold text-red-600">
+                        <span className="sticker-badge rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-600">
                           Habis
                         </span>
                       )}
@@ -446,10 +459,10 @@ export default function PosTransactionClient() {
         </div>
 
         {/* Right: Order Cart Side Panel */}
-        <div className="lg:col-span-5 xl:col-span-4">
+        <div id="pos-cart-panel" className="lg:col-span-5 xl:col-span-4">
           <form
             onSubmit={handleSubmitTransaction}
-            className="card-surface sticky top-20 space-y-5 p-5"
+            className="card-surface sticky top-20 space-y-5 p-5 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[#E6E1D6] pb-3.5">
               <div className="flex items-center gap-2.5">
@@ -478,11 +491,12 @@ export default function PosTransactionClient() {
 
             {/* Cart Items */}
             {cart.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E6E1D6] bg-[#F7F5EF] px-4 py-8 text-center">
+              <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#E6E1D6] bg-[#F7F5EF] px-4 py-6 text-center">
+                <WarungMascot mood="idle" size="sm" />
                 <p className="text-sm font-bold text-[#173D32]">
                   Belum ada item pesanan
                 </p>
-                <p className="mt-1 text-xs text-[#26352D]/65">
+                <p className="text-xs text-[#26352D]/65">
                   Ketuk kartu menu untuk memasukkannya ke keranjang.
                 </p>
               </div>
@@ -680,6 +694,40 @@ export default function PosTransactionClient() {
           </form>
         </div>
       </div>
+
+      {/* Floating Summary Bar for narrower screens */}
+      {cart.length > 0 && (
+        <div className="no-print animate-bar-up fixed inset-x-3 bottom-3 z-30 lg:hidden sm:inset-x-6">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#287A46]/30 bg-[#173D32]/95 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-md">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-100/85">
+                <span className="inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 font-bold text-white">
+                  {totalItemsCount} item
+                </span>
+                <span className="truncate">
+                  {orderChannel} • {paymentMethod}
+                </span>
+              </div>
+              <p className="mt-0.5 text-lg font-extrabold tabular-nums text-white">
+                {formatRupiah(totalAmount)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById("pos-cart-panel")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#D88955] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#c57845] active:scale-[0.98]"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span>Lihat Keranjang</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

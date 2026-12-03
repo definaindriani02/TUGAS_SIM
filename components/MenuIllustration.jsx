@@ -110,7 +110,7 @@ export default function MenuIllustration({
   if (compact) {
     return (
       <div
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${bg} ${accent} ring-1 ring-black/5`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${bg} ${accent} ring-1 ring-black/5 transition-transform duration-200 group-hover:scale-105`}
       >
         <Icon className="h-5 w-5" />
       </div>
@@ -132,13 +132,13 @@ export default function MenuIllustration({
       />
 
       <div
-        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white/80 shadow-sm backdrop-blur-xs ${accent}`}
+        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white/85 shadow-sm backdrop-blur-xs transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${accent}`}
       >
         <Icon className="h-7 w-7" />
       </div>
 
       <span
-        className={`absolute bottom-2.5 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide shadow-xs ${badge}`}
+        className={`sticker-badge absolute bottom-2.5 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide shadow-xs ${badge}`}
       >
         {label}
       </span>

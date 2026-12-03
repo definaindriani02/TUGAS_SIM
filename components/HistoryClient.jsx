@@ -29,10 +29,17 @@ import {
 } from "@/lib/format";
 import ConfirmModal from "./ConfirmModal";
 import { useToast } from "./ToastProvider";
+import WarungMascot from "./WarungMascot";
 
 function HistorySkeleton() {
   return (
     <div className="card-surface space-y-3 p-5">
+      <div className="flex items-center gap-3 pb-1">
+        <WarungMascot mood="thinking" size="xs" />
+        <p className="text-xs font-semibold text-[#173D32]/75">
+          Memuat riwayat transaksi...
+        </p>
+      </div>
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
@@ -433,9 +440,7 @@ export default function HistoryClient() {
         </div>
       ) : transactions.length === 0 ? (
         <div className="card-surface flex flex-col items-center justify-center gap-2.5 py-16 text-center">
-          <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#EAF4EE] text-[#287A46]">
-            <ClipboardList className="h-6 w-6" />
-          </div>
+          <WarungMascot mood="idle" size="md" speech="Belum ada nota" />
           <p className="text-sm font-bold text-[#173D32]">
             Belum ada data transaksi
           </p>
@@ -478,7 +483,7 @@ export default function HistoryClient() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`sticker-badge inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                             CHANNEL_BADGE_STYLES[tx.order_channel] ||
                             "bg-slate-100 text-slate-700 border-slate-200"
                           }`}
@@ -498,7 +503,7 @@ export default function HistoryClient() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                          className={`sticker-badge inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                             PAYMENT_BADGE_STYLES[tx.payment_method] ||
                             "bg-slate-100 text-slate-700 border-slate-200"
                           }`}

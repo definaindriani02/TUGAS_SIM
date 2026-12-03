@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
+import FloatingHelperChip from "./FloatingHelperChip";
 
 const NAV_SECTIONS = [
   {
@@ -81,7 +82,7 @@ export default function AppShell({ profile, children }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F7F5EF] text-[#26352D]">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#F7F5EF] text-[#26352D]">
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
@@ -91,20 +92,19 @@ export default function AppShell({ profile, children }) {
         />
       )}
 
-      {/* Left Sidebar (Dark Forest Green) */}
+      {/* Left Sidebar (Dark Forest Green - Fixed on Desktop & Drawer on Mobile) */}
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-50 flex flex-col bg-[#173D32] text-white shadow-2xl transition-all duration-300 ease-out lg:static lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 flex flex-col bg-[#173D32] text-white shadow-2xl transition-all duration-300 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 w-72" : "-translate-x-full w-72"
         } ${collapsed ? "lg:w-20" : "lg:w-72"}`}
       >
         {/* Brand Header */}
-        <div className="relative flex items-center justify-between border-b border-white/10 px-4 py-5">
+        <div className="relative flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-5">
           <Link
             href="/dashboard"
             onClick={() => setMobileOpen(false)}
-            className={`flex items-center gap-3 overflow-hidden ${
-              collapsed ? "lg:justify-center lg:w-full" : ""
-            }`}
+            className={`flex items-center gap-3 overflow-hidden ${collapsed ? "lg:justify-center lg:w-full" : ""
+              }`}
           >
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#287A46] to-[#1D5A34] text-white shadow-md ring-1 ring-white/20">
               <UtensilsCrossed className="h-5 w-5 text-[#F7F5EF]" />
@@ -148,7 +148,7 @@ export default function AppShell({ profile, children }) {
         </div>
 
         {/* Navigation Sections */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-5">
           {NAV_SECTIONS.map((section, sectionIdx) => (
             <div key={section.title}>
               {sectionIdx > 0 && (
@@ -175,13 +175,11 @@ export default function AppShell({ profile, children }) {
                       href={item.href}
                       title={collapsed ? item.label : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
-                        collapsed ? "lg:justify-center lg:px-0" : ""
-                      } ${
-                        isActive
+                      className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${collapsed ? "lg:justify-center lg:px-0" : ""
+                        } ${isActive
                           ? "bg-[#287A46] text-white shadow-sm ring-1 ring-white/15"
                           : "text-emerald-50/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white"
-                      }`}
+                        }`}
                     >
                       {isActive && (
                         <span
@@ -190,11 +188,10 @@ export default function AppShell({ profile, children }) {
                         />
                       )}
                       <Icon
-                        className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${
-                          isActive
-                            ? "text-[#F7F5EF]"
-                            : "text-emerald-100/70 group-hover:text-white"
-                        }`}
+                        className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${isActive
+                          ? "text-[#F7F5EF]"
+                          : "text-emerald-100/70 group-hover:text-white"
+                          }`}
                       />
                       {!collapsed && (
                         <span className="truncate">{item.label}</span>
@@ -208,11 +205,10 @@ export default function AppShell({ profile, children }) {
         </div>
 
         {/* Admin Profile & Logout Footer */}
-        <div className="border-t border-white/10 bg-[#123128] p-3.5">
+        <div className="shrink-0 border-t border-white/10 bg-[#123128] p-3.5">
           <div
-            className={`mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-2.5 ring-1 ring-white/10 ${
-              collapsed ? "lg:justify-center lg:p-2" : ""
-            }`}
+            className={`mb-3 flex items-center gap-3 rounded-xl bg-white/5 p-2.5 ring-1 ring-white/10 ${collapsed ? "lg:justify-center lg:p-2" : ""
+              }`}
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D88955] text-xs font-bold text-white shadow-sm">
               {adminInitials || "BW"}
@@ -234,9 +230,8 @@ export default function AppShell({ profile, children }) {
             onClick={handleLogout}
             disabled={loggingOut}
             title={collapsed ? "Logout" : undefined}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-semibold text-emerald-50 transition hover:border-[#D88955]/60 hover:bg-[#D88955] hover:text-white disabled:opacity-60 ${
-              collapsed ? "lg:px-0" : ""
-            }`}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-semibold text-emerald-50 transition hover:border-[#D88955]/60 hover:bg-[#D88955] hover:text-white disabled:opacity-60 ${collapsed ? "lg:px-0" : ""
+              }`}
           >
             <LogOut className="h-4 w-4 shrink-0" />
             {!collapsed && (
@@ -247,7 +242,11 @@ export default function AppShell({ profile, children }) {
       </aside>
 
       {/* Main Content Wrapper */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-300 ease-out ${
+          collapsed ? "lg:pl-20" : "lg:pl-72"
+        }`}
+      >
         {/* Top Navbar */}
         <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E6E1D6] bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -264,7 +263,7 @@ export default function AppShell({ profile, children }) {
                 <h1 className="text-base font-bold tracking-tight text-[#173D32] sm:text-lg">
                   {activeNav.label}
                 </h1>
-                <span className="hidden rounded-full bg-[#F7F5EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#287A46] ring-1 ring-[#E6E1D6] sm:inline-block">
+                <span className="sticker-badge hidden rounded-full bg-[#F7F5EF] px-2.5 py-0.5 text-[11px] font-semibold text-[#287A46] ring-1 ring-[#E6E1D6] sm:inline-block">
                   POS Internal
                 </span>
               </div>
@@ -296,10 +295,12 @@ export default function AppShell({ profile, children }) {
           </div>
         </header>
 
-        <main className="animate-page-in flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="animate-page-in flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
           {children}
         </main>
       </div>
+
+      <FloatingHelperChip warungName={warungName} />
     </div>
   );
 }

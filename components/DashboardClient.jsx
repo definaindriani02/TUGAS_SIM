@@ -16,7 +16,6 @@ import {
   Receipt,
   RefreshCw,
   ShoppingBag,
-  Sparkles,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -42,6 +41,7 @@ import {
   getJakartaGreeting,
 } from "@/lib/format";
 import MenuIllustration from "./MenuIllustration";
+import WarungMascot from "./WarungMascot";
 
 const PERIOD_OPTIONS = [
   { id: "today", label: "Hari Ini" },
@@ -94,6 +94,12 @@ function TrendBadge({ pct, suffix }) {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6">
+      <div className="card-surface flex items-center gap-3.5 px-5 py-3.5">
+        <WarungMascot mood="thinking" size="xs" />
+        <p className="text-xs font-semibold text-[#173D32]/80">
+          Menyiapkan ringkasan pemasukan Warung Uleg...
+        </p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="card-surface animate-pulse p-5">
@@ -254,31 +260,51 @@ export default function DashboardClient({ adminName = "Bu Watik" }) {
         />
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">
-              <CalendarDays className="h-3.5 w-3.5 text-[#D88955]" />
-              <span>{currentDateLabel}</span>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="w-fit shrink-0 self-start rounded-2xl border border-white/15 bg-white/10 p-2 shadow-inner backdrop-blur-xs sm:self-auto sm:rounded-3xl sm:p-2.5">
+              <WarungMascot
+                mood={
+                  loading
+                    ? "thinking"
+                    : (kpis?.todayTransactionsCount || 0) > 0
+                      ? "happy"
+                      : "idle"
+                }
+                size="md"
+              />
             </div>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {greeting}, {adminName}!
-            </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-emerald-100/85 sm:text-sm">
-              Pantau pemasukan harian, performa pembayaran Cash &amp; QRIS, dan
-              menu favorit pelanggan Warung Uleg Bu Watik secara langsung.
-            </p>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="sticker-badge inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">
+                  <CalendarDays className="h-3.5 w-3.5 text-[#D88955]" />
+                  <span>{currentDateLabel}</span>
+                </div>
+                <span className="sticker-badge inline-flex items-center gap-1 rounded-full bg-[#D88955]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FCE8D5] ring-1 ring-[#D88955]/40">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F7B988]" />
+                  Pantauan Harian
+                </span>
+              </div>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {greeting}, {adminName}!
+              </h2>
+              <p className="max-w-xl text-xs leading-relaxed text-emerald-100/85 sm:text-sm">
+                Pantau pemasukan harian, performa pembayaran Cash &amp; QRIS, dan
+                menu favorit pelanggan Warung Uleg Bu Watik secara langsung.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/transaksi"
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#D88955] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#c57845] active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#D88955] px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#c57845] hover:shadow-lg active:scale-[0.98]"
             >
               <PlusCircle className="h-4 w-4" />
               <span>Catat Transaksi</span>
             </Link>
             <Link
               href="/laporan"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-white/20"
             >
               <span>Lihat Laporan</span>
             </Link>
@@ -335,10 +361,10 @@ export default function DashboardClient({ adminName = "Bu Watik" }) {
               key={opt.id}
               type="button"
               onClick={() => setPeriod(opt.id)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
                 period === opt.id
-                  ? "bg-[#173D32] text-white shadow-xs"
-                  : "text-[#26352D] hover:bg-[#F7F5EF]"
+                  ? "bg-gradient-to-r from-[#173D32] to-[#235847] text-white shadow-sm"
+                  : "text-[#26352D] hover:-translate-y-0.5 hover:bg-[#F7F5EF]"
               }`}
             >
               {opt.label}
@@ -572,9 +598,11 @@ export default function DashboardClient({ adminName = "Bu Watik" }) {
           {/* Empty State if zero transactions across selected period */}
           {(kpis?.totalTransactionsCount || 0) === 0 && (
             <div className="card-surface flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4EE] text-[#287A46]">
-                <Sparkles className="h-7 w-7" />
-              </div>
+              <WarungMascot
+                mood="idle"
+                size="md"
+                speech="Siap mencatat transaksi!"
+              />
               <h3 className="text-base font-bold text-[#173D32]">
                 Belum Ada Catatan Transaksi pada Periode Ini
               </h3>

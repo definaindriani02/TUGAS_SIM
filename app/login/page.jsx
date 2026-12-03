@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { createClient, hasSupabaseConfig } from "@/lib/supabase/client";
 import { useToast } from "@/components/ToastProvider";
+import WarungMascot from "@/components/WarungMascot";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -117,10 +118,26 @@ export default function LoginPage() {
         </div>
 
         <div className="relative max-w-md space-y-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#D88955]" />
-            Sistem POS &amp; Keuangan Internal
-          </span>
+          <div className="inline-flex items-center gap-4 rounded-3xl border border-white/15 bg-white/10 p-3.5 pr-5 shadow-lg backdrop-blur-xs">
+            <WarungMascot
+              mood={loading ? "thinking" : errorMsg ? "warning" : "idle"}
+              size="md"
+              className="shrink-0"
+            />
+            <div className="space-y-1.5">
+              <span className="sticker-badge inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-emerald-100 ring-1 ring-white/20">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#D88955]" />
+                Sistem POS &amp; Keuangan Internal
+              </span>
+              <p className="text-xs font-medium text-emerald-100/85">
+                {loading
+                  ? "Sedang memeriksa akun Admin..."
+                  : errorMsg
+                    ? "Ups, cek kembali email atau sandi ya."
+                    : "Siap mencatat pesanan Warung Uleg!"}
+              </p>
+            </div>
+          </div>
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight">
             Kelola pesanan, pemasukan Cash &amp; QRIS, dan laporan harian dalam
             satu tempat.
@@ -141,8 +158,11 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <div className="card-surface p-7 sm:p-9">
             <div className="mb-7 flex flex-col items-center text-center lg:items-start lg:text-left">
-              <div className="mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#173D32] text-white shadow-md lg:hidden">
-                <UtensilsCrossed className="h-6 w-6" />
+              <div className="mb-3 lg:hidden">
+                <WarungMascot
+                  mood={loading ? "thinking" : errorMsg ? "warning" : "idle"}
+                  size="sm"
+                />
               </div>
               <h1 className="text-xl font-extrabold tracking-tight text-[#173D32] sm:text-2xl">
                 Masuk ke Sistem Admin
